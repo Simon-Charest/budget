@@ -17,7 +17,7 @@ const TEXT = {
     filterMerchant: "Filter merchant", filterDescription: "Filter description", filterPayer: "Filter payer",
     filterRecipient: "Filter recipient", recipient: "Recipient",
     noCategory: "No category", conflict: "An item with that name already exists.", totalSpent: "Total spent",
-    filteredTotal: "For the selected filters", selectionTotal: "Total · {count} expenses", transactions: "Transactions", matchingRecords: "Matching records",
+    filteredTotal: "For the selected filters", transactions: "Transactions", matchingRecords: "Matching records",
     reportTitle: "Financial report",
     averageExpense: "Average expense", perTransaction: "Per transaction", spendingBreakdown: "SPENDING BREAKDOWN",
     byCategory: "By category", recentActivity: "RECENT ACTIVITY", monthlySpending: "Monthly spending",
@@ -66,7 +66,7 @@ const TEXT = {
     filterRecipient: "Filtrer par bénéficiaire", recipient: "Bénéficiaire",
     noCategory: "Aucune catégorie", conflict: "Un élément portant ce nom existe déjà.", totalSpent: "Total des dépenses",
     reportTitle: "Rapport financier",
-    filteredTotal: "Selon les filtres", selectionTotal: "Total · {count} dépenses", transactions: "Transactions", matchingRecords: "Résultats correspondants",
+    filteredTotal: "Selon les filtres", transactions: "Transactions", matchingRecords: "Résultats correspondants",
     averageExpense: "Dépense moyenne", perTransaction: "Par transaction", spendingBreakdown: "RÉPARTITION DES DÉPENSES",
     byCategory: "Par catégorie", recentActivity: "ACTIVITÉ RÉCENTE", monthlySpending: "Dépenses mensuelles",
     ledger: "LE GRAND LIVRE", all: "Tout", search: "Rechercher des dépenses", searchPlaceholder: "Commerçant ou notes…", date: "Date",
@@ -481,7 +481,8 @@ async function loadExpenses() {
   renderBalances(data.balances || []);
   renderExpenses(data.items);
   $("#expense-total").textContent = money(data.total);
-  $("#expense-total-row").hidden = data.items.length === 0;
+  $("#expense-total").hidden = data.items.length === 0;
+  alignExpenseTotal();
   $("#empty-state").hidden = data.items.length > 0;
   $("#empty-state").textContent = tr("noExpenses");
   expensePageCount = pageCount;
@@ -616,6 +617,18 @@ function renderExpenses(items) {
   }
 }
 
+function alignExpenseTotal() {
+  const total = $("#expense-total");
+  const footer = total?.closest(".table-footer");
+  const amountHeader = $("#expense-rows")?.closest("table")?.querySelector("thead tr th:nth-child(4)");
+  if (!total || !footer || !amountHeader || total.hidden) return;
+  const gap = footer.getBoundingClientRect().right - amountHeader.getBoundingClientRect().right;
+  const padding = parseFloat(getComputedStyle(amountHeader).paddingRight) || 0;
+  total.style.right = `${Math.max(0, gap + padding)}px`;
+}
+
+window.addEventListener("resize", alignExpenseTotal);
+
 function renderPageStatus(pageCount = expensePageCount) {
   const status = $("#page-status");
   if (!status || !currentUser || $("#budget-view").hidden) return;
@@ -624,7 +637,6 @@ function renderPageStatus(pageCount = expensePageCount) {
     ? `Page ${currentPage} sur ${pageCount} · ${number.format(visibleExpenseCount)} sur ${number.format(expenseCount)} dépenses`
     : `Page ${currentPage} of ${pageCount} · ${number.format(visibleExpenseCount)} of ${number.format(expenseCount)} expenses`;
   status.textContent = message;
-  $("#expense-total-label").textContent = format("selectionTotal", { count: formatCount(expenseCount) });
 }
 
 function openExpenseForm(item = null) {

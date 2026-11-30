@@ -109,9 +109,6 @@ thead .table-filters th:last-child { padding-right: 23px; }
 .table-filters th:last-child { text-align: right; }
 td { max-width: 250px; padding: 13px 15px; border-top: 1px solid #f0f1ed; color: #69756e; font-size: 11px; }
 tbody tr:hover { background: #fafbf7; }
-tfoot td { border-top: 2px solid var(--line); background: #fafbf8; }
-tfoot .total-label-cell { color: #8b948e; font-weight: 600; font-size: 11px; }
-tfoot[hidden] { display: none; }
 .date-cell { white-space: nowrap; }
 .merchant-cell { color: #33423a; font-weight: 600; }
 .category-cell { color: #738677; }
@@ -164,7 +161,9 @@ tfoot[hidden] { display: none; }
 .expense-dialog #expense-form > .icon-submit { grid-column: 2; justify-self: end; width: 42px; height: 42px; margin-top: 0; }
 .expense-dialog .form-stack input:focus, .expense-dialog .form-stack select:focus, .expense-dialog .form-stack textarea:focus, .category-dialog .form-stack input:focus { border-color: #8ca897; box-shadow: 0 0 0 3px rgba(90,132,103,.12); }
 .empty-state { padding: 30px 15px; color: var(--muted); font-size: 13px; text-align: center; }
-.table-footer { min-height: 58px; display: flex; align-items: center; justify-content: space-between; padding: 0 23px; border-top: 1px solid #f0f1ed; color: #8b948e; font-size: 10px; }
+.table-footer { position: relative; min-height: 58px; display: flex; align-items: center; justify-content: space-between; padding: 0 23px; border-top: 1px solid #f0f1ed; color: #8b948e; font-size: 10px; }
+.table-footer-total { position: absolute; top: 50%; transform: translateY(-50%); color: #2b3c32; font-weight: 700; white-space: nowrap; }
+.table-footer-total[hidden] { display: none; }
 .pagination { display: flex; gap: 7px; margin-left: auto; margin-right: 7px; }
 .pagination .icon-button { width: 32px; height: 32px; }
 .table-footer #add-expense-button, .table-footer #add-user-button, .table-footer #add-category-button { width: 32px; height: 32px; min-height: 32px; padding: 0; border-radius: 50%; }
