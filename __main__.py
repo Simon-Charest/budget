@@ -982,6 +982,32 @@ def filters(user: Annotated[dict[str, Any], Depends(require_user)]) -> dict[str,
         }
 
 
+@app.get("/api/suggestions")
+def suggestions(
+    _: Annotated[dict[str, Any], Depends(require_user)],
+    field: Annotated[str, Query(pattern=r"^(supplier|description)$")],
+    q: Annotated[str, Query(min_length=1, max_length=200)],
+) -> list[str]:
+    # Existing values containing the typed text: those starting with it first, then the most used
+    term = q.strip()
+    if not term:
+        return []
+    escaped = term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    with connect() as db:
+        rows = db.execute(
+            f"""
+            SELECT {field} AS value, COUNT(*) AS uses
+            FROM expenses
+            WHERE {field} LIKE ? ESCAPE '\\' AND trim({field}) <> '' AND {field} <> ? COLLATE NOCASE
+            GROUP BY {field}
+            ORDER BY ({field} LIKE ? ESCAPE '\\') DESC, uses DESC, {field} COLLATE NOCASE
+            LIMIT 8
+            """,
+            (f"%{escaped}%", term, f"{escaped}%"),
+        ).fetchall()
+    return [row["value"] for row in rows]
+
+
 @app.get("/api/categories")
 def categories(_: Annotated[dict[str, Any], Depends(require_user)]) -> list[dict[str, Any]]:
     with connect() as db:

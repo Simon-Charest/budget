@@ -17,7 +17,7 @@ const TEXT = {
     filterMerchant: "Filter merchant", filterDescription: "Filter description", filterPayer: "Filter payer",
     filterRecipient: "Filter recipient", recipient: "Recipient",
     noCategory: "No category", conflict: "An item with that name already exists.", totalSpent: "Total spent",
-    filteredTotal: "For the selected filters", selectionTotal: "Total",transactions: "Transactions", matchingRecords: "Matching records",
+    filteredTotal: "For the selected filters", selectionTotal: "Total · {count} expenses (all pages)", transactions: "Transactions", matchingRecords: "Matching records",
     reportTitle: "Financial report",
     averageExpense: "Average expense", perTransaction: "Per transaction", spendingBreakdown: "SPENDING BREAKDOWN",
     byCategory: "By category", recentActivity: "RECENT ACTIVITY", monthlySpending: "Monthly spending",
@@ -66,7 +66,7 @@ const TEXT = {
     filterRecipient: "Filtrer par bénéficiaire", recipient: "Bénéficiaire",
     noCategory: "Aucune catégorie", conflict: "Un élément portant ce nom existe déjà.", totalSpent: "Total des dépenses",
     reportTitle: "Rapport financier",
-    filteredTotal: "Selon les filtres", selectionTotal: "Total",transactions: "Transactions", matchingRecords: "Résultats correspondants",
+    filteredTotal: "Selon les filtres", selectionTotal: "Total · {count} dépenses (toutes les pages)", transactions: "Transactions", matchingRecords: "Résultats correspondants",
     averageExpense: "Dépense moyenne", perTransaction: "Par transaction", spendingBreakdown: "RÉPARTITION DES DÉPENSES",
     byCategory: "Par catégorie", recentActivity: "ACTIVITÉ RÉCENTE", monthlySpending: "Dépenses mensuelles",
     ledger: "LE GRAND LIVRE", all: "Tout", search: "Rechercher des dépenses", searchPlaceholder: "Commerçant ou notes…", date: "Date",
@@ -624,6 +624,7 @@ function renderPageStatus(pageCount = expensePageCount) {
     ? `Page ${currentPage} sur ${pageCount} · ${number.format(visibleExpenseCount)} sur ${number.format(expenseCount)} dépenses`
     : `Page ${currentPage} of ${pageCount} · ${number.format(visibleExpenseCount)} of ${number.format(expenseCount)} expenses`;
   status.textContent = message;
+  $("#expense-total-label").textContent = format("selectionTotal", { count: formatCount(expenseCount) });
 }
 
 function openExpenseForm(item = null) {
@@ -1035,6 +1036,97 @@ window.addEventListener("hashchange", () => {
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && currentUser) api("/api/me").catch(() => {});
 });
+
+// Once typing pauses, propose existing values containing the text (ex. Pascale -> Pascale Robitaille)
+const suggestionList = document.createElement("ul");
+suggestionList.className = "suggestion-list";
+suggestionList.setAttribute("role", "listbox");
+suggestionList.hidden = true;
+let suggestionInput = null;
+let suggestionIndex = -1;
+
+function closeSuggestions() {
+  suggestionList.hidden = true;
+  suggestionList.replaceChildren();
+  suggestionInput?.setAttribute("aria-expanded", "false");
+  suggestionInput = null;
+  suggestionIndex = -1;
+}
+
+function highlightSuggestion(index) {
+  const options = [...suggestionList.children];
+  suggestionIndex = index;
+  options.forEach((option, position) => option.setAttribute("aria-selected", String(position === index)));
+  options[index]?.scrollIntoView({ block: "nearest" });
+}
+
+function pickSuggestion(value) {
+  const input = suggestionInput;
+  closeSuggestions();
+  if (!input) return;
+  input.value = value;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+function showSuggestions(input, values) {
+  if (document.activeElement !== input || !values.length) { closeSuggestions(); return; }
+  suggestionInput = input;
+  suggestionIndex = -1;
+  suggestionList.replaceChildren(...values.map((value) => {
+    const option = document.createElement("li");
+    option.setAttribute("role", "option");
+    option.textContent = value;
+    // mousedown keeps the focus in the field, so the list is not closed by blur before the pick
+    option.addEventListener("mousedown", (event) => { event.preventDefault(); pickSuggestion(value); });
+    return option;
+  }));
+  (input.closest("dialog") || document.body).append(suggestionList);
+  const box = input.getBoundingClientRect();
+  suggestionList.style.left = `${box.left}px`;
+  suggestionList.style.top = `${box.bottom + 4}px`;
+  suggestionList.style.minWidth = `${box.width}px`;
+  suggestionList.hidden = false;
+  input.setAttribute("aria-expanded", "true");
+}
+
+document.querySelectorAll("[data-suggest]").forEach((input) => {
+  let timer;
+  let request = 0;
+  input.setAttribute("aria-autocomplete", "list");
+  input.addEventListener("input", (event) => {
+    window.clearTimeout(timer);
+    if (!event.isTrusted) return; // a picked suggestion, not typing
+    closeSuggestions();
+    const text = input.value.trim();
+    if (text.length < 2) return;
+    timer = window.setTimeout(async () => {
+      const current = ++request;
+      try {
+        const params = new URLSearchParams({ field: input.dataset.suggest, q: text });
+        const values = await api(`/api/suggestions?${params}`);
+        if (current === request && input.value.trim() === text) showSuggestions(input, values);
+      } catch { /* Suggestions are optional. */ }
+    }, 400);
+  });
+  input.addEventListener("keydown", (event) => {
+    if (suggestionInput !== input || suggestionList.hidden) return;
+    const count = suggestionList.children.length;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      highlightSuggestion((suggestionIndex + (event.key === "ArrowDown" ? 1 : count - 1 + (suggestionIndex < 0 ? 1 : 0))) % count);
+    } else if ((event.key === "Enter" || event.key === "Tab") && suggestionIndex >= 0) {
+      if (event.key === "Enter") event.preventDefault();
+      pickSuggestion(suggestionList.children[suggestionIndex].textContent);
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation(); // close the list, not the dialog
+      closeSuggestions();
+    }
+  });
+  input.addEventListener("blur", () => { window.clearTimeout(timer); if (suggestionInput === input) closeSuggestions(); });
+});
+window.addEventListener("resize", closeSuggestions);
+document.addEventListener("scroll", (event) => { if (event.target !== suggestionList) closeSuggestions(); }, true);
 
 async function start() {
   applyLanguage();

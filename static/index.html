@@ -59,15 +59,15 @@
           <th data-i18n="actions"></th>
         </tr><tr class="table-filters">
           <th><label class="sr-only" for="budget-month-filter" data-i18n="month"></label><select id="budget-month-filter" data-month-filter></select></th>
-          <th><input aria-label="Filter merchant" data-search-field="filter_supplier"></th>
+          <th><input aria-label="Filter merchant" data-search-field="filter_supplier" data-suggest="supplier" autocomplete="off"></th>
           <th><label class="sr-only" for="budget-category-filter" data-i18n="category"></label><select id="budget-category-filter" data-search-field="filter_category"></select></th>
           <th><input aria-label="Filter amount" data-search-field="filter_amount" inputmode="decimal"></th>
           <th><label class="sr-only" for="budget-payer-filter" data-i18n="filterPayer"></label><select id="budget-payer-filter" data-search-field="filter_paid_by"></select></th>
           <th><label class="sr-only" for="budget-recipient-filter" data-i18n="filterRecipient"></label><select id="budget-recipient-filter" data-search-field="filter_transfer_to"></select></th>
-          <th><input aria-label="Filter description" data-search-field="filter_description"></th>
+          <th><input aria-label="Filter description" data-search-field="filter_description" data-suggest="description" autocomplete="off"></th>
           <th><button id="clear-filters-button" class="icon-button filter-clear-button" type="button" data-i18n-aria-label="clearFilters" data-i18n-title="clearFilters"><svg><use href="#i-close"></use></svg></button></th>
         </tr></thead><tbody id="expense-rows"></tbody>
-        <tfoot id="expense-total-row"><tr><td colspan="3" class="total-label-cell" data-i18n="selectionTotal"></td><td id="expense-total" class="amount-cell"></td><td colspan="4"></td></tr></tfoot></table>
+        <tfoot id="expense-total-row"><tr><td id="expense-total-label" colspan="3" class="total-label-cell"></td><td id="expense-total" class="amount-cell"></td><td colspan="4"></td></tr></tfoot></table>
         <p id="empty-state" class="empty-state" role="status" hidden></p></div>
         <div class="table-footer"><span id="page-status"></span><div class="pagination"><button id="first-page" class="icon-button" type="button" aria-label="First page" title="First page"><svg><use href="#i-chevron-first"></use></svg></button><button id="previous-page" class="icon-button" type="button" aria-label="Previous page" title="Previous page"><svg><use href="#i-chevron-left"></use></svg></button><button id="next-page" class="icon-button" type="button" aria-label="Next page" title="Next page"><svg><use href="#i-chevron-right"></use></svg></button><button id="last-page" class="icon-button" type="button" aria-label="Last page" title="Last page"><svg><use href="#i-chevron-last"></use></svg></button></div><button id="add-expense-button" class="icon-button primary-button" type="button" data-i18n-aria-label="addExpense" data-i18n-title="addExpenseTooltip"><svg><use href="#i-plus"></use></svg></button></div>
       </section>
@@ -137,12 +137,12 @@
       <form id="expense-form" class="form-stack">
         <div class="panel-heading"><h2 id="expense-form-title" data-i18n="addExpense"></h2><button id="close-expense-dialog" class="icon-button" type="button" data-i18n-aria-label="close" data-i18n-title="close"><svg><use href="#i-close"></use></svg></button></div>
         <label for="expense-date" data-i18n="date"></label><input id="expense-date" name="spent_on" type="text" inputmode="numeric" placeholder="yyyy-mm-dd" pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}" required maxlength="10">
-        <label for="expense-supplier" data-i18n="merchant"></label><input id="expense-supplier" name="supplier" maxlength="200">
+        <label for="expense-supplier" data-i18n="merchant"></label><input id="expense-supplier" name="supplier" maxlength="200" data-suggest="supplier" autocomplete="off">
         <label for="expense-category" data-i18n="category"></label><select id="expense-category" name="category"></select>
         <label for="expense-amount" data-i18n="amount"></label><input id="expense-amount" name="amount" type="number" step="0.01" required>
         <label for="expense-payer" data-i18n="payer"></label><select id="expense-payer" name="paid_by"><option value="" data-i18n="selectMember"></option></select>
         <label for="expense-recipient" data-i18n="transferTo"></label><select id="expense-recipient" name="transfer_to"><option value="" data-i18n="selectMember"></option></select>
-        <label for="expense-description" data-i18n="description"></label><input id="expense-description" name="description" maxlength="2500">
+        <label for="expense-description" data-i18n="description"></label><input id="expense-description" name="description" maxlength="2500" data-suggest="description" autocomplete="off">
         <p id="expense-error" class="error-message" role="alert" hidden></p>
         <button class="primary-button icon-submit" type="submit" aria-label="Save expense" title="Save expense"><svg><use href="#i-check"></use></svg></button>
       </form>

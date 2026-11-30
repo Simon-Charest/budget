@@ -262,3 +262,6 @@ footer a:hover { color: var(--green); }
   .monthly-chart { gap: 4px; }.month-value { width: 30px; font-size: 7px; }
   .search-box { width: 44%; }.table-footer { padding-right: 23px; padding-left: 13px; font-size: 9px; }
 }
+.suggestion-list { position: fixed; z-index: 50; max-width: min(420px, calc(100vw - 24px)); max-height: 260px; margin: 0; padding: 4px; overflow-y: auto; list-style: none; border: 1px solid var(--line); border-radius: 10px; background: var(--white); box-shadow: 0 12px 32px #11261c26; font-size: 12px; text-align: left; }
+.suggestion-list li { padding: 7px 10px; overflow: hidden; border-radius: 7px; color: var(--ink); text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.suggestion-list li:hover, .suggestion-list li[aria-selected="true"] { background: var(--mint); }

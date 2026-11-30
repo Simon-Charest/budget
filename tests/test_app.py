@@ -958,3 +958,57 @@ def test_grouping_sets_slcti_only_on_the_registration_and_merges_snacks_and_lawy
         keys = {row["category_key"] for row in db.execute("SELECT category_key FROM categories")}
         assert not {"work", "entreprise", "lawyer", "snack"} & keys
     client.close()
+
+
+def test_expense_total_covers_every_page_of_the_filtered_selection(monkeypatch, tmp_path):
+    budget_app, client = create_test_app(monkeypatch, tmp_path)
+    budget_app.create_user("simon@example.ca", "correct horse battery", "Simon", "Charest", is_admin=True)
+    with budget_app.connect() as db:
+        db.executemany(
+            "INSERT INTO expenses (spent_on, amount, category, supplier, paid_by) VALUES (?, ?, ?, ?, ?)",
+            [(f"2027-04-{day:02d}", float(day), "food", "Market" if day % 2 else "Cafe", "Simon Charest")
+             for day in range(1, 26)],
+        )
+    client.post(
+        "/api/login",
+        json={"email": "simon@example.ca", "password": "correct horse battery"},
+        headers={"Origin": "http://testserver"},
+    )
+    for page in (1, 2, 3):
+        data = client.get("/api/expenses", params={"month": "2027-04", "page": page}).json()
+        assert data["count"] == 25
+        assert data["total"] == sum(range(1, 26))
+    filtered = client.get(
+        "/api/expenses", params={"month": "2027-04", "filter_supplier": "Market", "page": 2}
+    ).json()
+    assert len(filtered["items"]) == 3
+    assert filtered["count"] == 13
+    assert filtered["total"] == sum(range(1, 26, 2))
+
+
+def test_suggestions_complete_typed_text_from_existing_values(monkeypatch, tmp_path):
+    budget_app, client = create_test_app(monkeypatch, tmp_path)
+    budget_app.create_user("simon@example.ca", "correct horse battery", "Simon", "Charest", is_admin=True)
+    with budget_app.connect() as db:
+        db.executemany(
+            "INSERT INTO expenses (spent_on, amount, supplier, description) VALUES (?, ?, ?, ?)",
+            [
+                ("2027-05-01", 125.0, "Pascale Robitaille", "Sexologie"),
+                ("2027-05-02", 125.0, "Pascale Robitaille", "Sexologie"),
+                ("2027-05-03", 10.0, "Chez Pascale", "Café"),
+                ("2027-05-04", 10.0, "100%_Bio", None),
+            ],
+        )
+    assert client.get("/api/suggestions", params={"field": "supplier", "q": "pas"}).status_code == 401
+    client.post(
+        "/api/login",
+        json={"email": "simon@example.ca", "password": "correct horse battery"},
+        headers={"Origin": "http://testserver"},
+    )
+    assert client.get("/api/suggestions", params={"field": "supplier", "q": "pascale"}).json() == [
+        "Pascale Robitaille", "Chez Pascale",
+    ]
+    assert client.get("/api/suggestions", params={"field": "description", "q": "sexo"}).json() == ["Sexologie"]
+    assert client.get("/api/suggestions", params={"field": "supplier", "q": "Pascale Robitaille"}).json() == []
+    assert client.get("/api/suggestions", params={"field": "supplier", "q": "%_"}).json() == ["100%_Bio"]
+    assert client.get("/api/suggestions", params={"field": "paid_by", "q": "Simon"}).status_code == 422
