@@ -98,7 +98,7 @@ h2 { margin: 0; font-size: 18px; letter-spacing: -.35px; }
 .search-box input:focus { box-shadow: none; }
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; text-align: left; }
-thead { color: #8b948e; background: #fafbf8; font-size: 10px; letter-spacing: .2px; }
+thead { color: #8b948e; background: #eaede4; font-size: 10px; letter-spacing: .2px; }
 th { padding: 11px 15px; font-weight: 600; white-space: nowrap; }
 .table-filters { background: #fff; }
 .table-filters th { padding: 5px 7px; }
@@ -162,7 +162,7 @@ tbody tr:hover { background: #eef1e8; }
 .expense-dialog #expense-form > .icon-submit { grid-column: 2; justify-self: end; width: 42px; height: 42px; margin-top: 0; }
 .expense-dialog .form-stack input:focus, .expense-dialog .form-stack select:focus, .expense-dialog .form-stack textarea:focus, .category-dialog .form-stack input:focus { border-color: #8ca897; box-shadow: 0 0 0 3px rgba(90,132,103,.12); }
 .empty-state { padding: 30px 15px; color: var(--muted); font-size: 13px; text-align: center; }
-.table-footer { position: relative; min-height: 58px; display: flex; align-items: center; justify-content: space-between; padding: 0 23px; border-top: 1px solid #f0f1ed; background: #fafbf8; color: #8b948e; font-size: 10px; }
+.table-footer { position: relative; min-height: 58px; display: flex; align-items: center; justify-content: space-between; padding: 0 23px; border-top: 1px solid #f0f1ed; background: #eaede4; color: #8b948e; font-size: 10px; }
 .table-footer-total { position: absolute; top: 50%; transform: translateY(-50%); color: #2b3c32; font-weight: 700; white-space: nowrap; }
 .table-footer-total[hidden] { display: none; }
 .pagination { display: flex; gap: 7px; margin-left: auto; margin-right: 7px; }
