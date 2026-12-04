@@ -1012,3 +1012,15 @@ def test_suggestions_complete_typed_text_from_existing_values(monkeypatch, tmp_p
     assert client.get("/api/suggestions", params={"field": "supplier", "q": "Pascale Robitaille"}).json() == []
     assert client.get("/api/suggestions", params={"field": "supplier", "q": "%_"}).json() == ["100%_Bio"]
     assert client.get("/api/suggestions", params={"field": "paid_by", "q": "Simon"}).status_code == 422
+
+
+def test_every_response_asks_search_engines_not_to_index(monkeypatch, tmp_path):
+    budget_app, client = create_test_app(monkeypatch, tmp_path)
+    for path in ("/", "/static/app.js", "/api/me", "/robots.txt", "/missing"):
+        response = client.get(path)
+        assert "noindex" in response.headers["X-Robots-Tag"], path
+        assert response.headers["Referrer-Policy"] == "no-referrer", path
+    # Crawlers must be allowed in, or they never see the noindex header
+    assert "Disallow: /" not in client.get("/robots.txt").text
+    assert '<meta name="robots" content="noindex' in client.get("/").text
+    client.close()

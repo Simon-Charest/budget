@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Annotated, Any, AsyncIterator, Iterator
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from dotenv import load_dotenv
 from openpyxl import load_workbook
@@ -898,7 +898,10 @@ async def security_headers(request: Request, call_next):
     )
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
-    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    # Private site: no search engine may index, follow, cache or preview any of it,
+    # and no other site learns its address from a link followed from here
+    response.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive, nosnippet, noimageindex"
+    response.headers["Referrer-Policy"] = "no-referrer"
     if COOKIE_SECURE:
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     return response
@@ -907,6 +910,13 @@ async def security_headers(request: Request, call_next):
 @app.get("/")
 def home() -> FileResponse:
     return FileResponse(ROOT / "static" / "index.html")
+
+
+@app.get("/robots.txt", include_in_schema=False)
+def robots() -> PlainTextResponse:
+    # Crawling stays allowed on purpose: a crawler blocked here never sees the noindex header,
+    # and Google can still list a blocked address it finds linked elsewhere
+    return PlainTextResponse("User-agent: *\nAllow: /\n")
 
 
 @app.get("/favicon.svg", include_in_schema=False)

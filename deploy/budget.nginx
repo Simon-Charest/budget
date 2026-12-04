@@ -1,6 +1,7 @@
 # /etc/nginx/sites-enabled/budget-ssl.conf: HTTPS for budget.slcti.ca.
 # Port 443 belongs to the SNI router in /etc/nginx/streams-enabled/slcti.conf, which sends
-# budget.slcti.ca to 127.0.0.1:8444 (www.slcti.ca -> :3000, pycharting.slcti.ca -> :8443).
+# budget.slcti.ca to 127.0.0.1:8445, a relay that removes the PROXY protocol header and passes it to :8444
+# (www.slcti.ca -> :3000, pycharting.slcti.ca -> :8443). That router lives in PyCharting's bin/nginx/stream.conf.
 # Port 80 (ACME challenges + HTTPS redirect) is handled by the shared http.conf.
 server {
     listen 127.0.0.1:8444 ssl;
